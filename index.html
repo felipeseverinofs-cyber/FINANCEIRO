@@ -1,0 +1,505 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Meu caixa</title>
+<meta name="claude:search" content="Controle financeiro em português, feito para o celular. Registra gastos e entradas pessoais e do trabalho (aluguel de infláveis e coquetel), sugere a categoria, acompanha limites por categoria e controla contas mensais com vencimento, meses pagos, meses adiantados e lembrete no calendário.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=Figtree:wght@400;500;600;700&display=swap">
+<meta name="theme-color" content="#2b53d6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meu caixa">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<style>
+/* layout: coluna de app de celular, resumo no topo, lista embaixo, botão fixo e 3 abas no rodapé */
+:root{--bg:#f2f4f8;--card:#ffffff;--fg:#172033;--muted:#5d687d;--line:#dde2ec;--p:#2b53d6;--t:#8a3ec2;--c:#0c7a6c;--accent:var(--p);--on:#fff;--bad:#c2303a;--warn:#96610a;--good:#17794a;--warnbg:#fff1cf;--badbg:#fde4e4;
+--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--s7:#8d96a8;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1119;--card:#191e2b;--fg:#edf0f7;--muted:#9da8bd;--line:#2d3547;--p:#7d9cff;--t:#cf94f5;--c:#4fcab9;--on:#0e1119;--bad:#ff8a8f;--warn:#f0bd5b;--good:#5fd49b;--warnbg:#3b3113;--badbg:#431e22;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#3fa33f;--s7:#6f7a8f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1119;--card:#191e2b;--fg:#edf0f7;--muted:#9da8bd;--line:#2d3547;--p:#7d9cff;--t:#cf94f5;--c:#4fcab9;--on:#0e1119;--bad:#ff8a8f;--warn:#f0bd5b;--good:#5fd49b;--warnbg:#3b3113;--badbg:#431e22;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#3fa33f;--s7:#6f7a8f;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 170px}
+body[data-tab=p]{--accent:var(--p)}body[data-tab=t]{--accent:var(--t)}body[data-tab=c]{--accent:var(--c)}
+*{box-sizing:border-box}
+.wrap{max-width:560px;margin:auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:28px;font-weight:750;color:var(--accent)}h2{font-size:18px;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:600;min-height:44px;text-decoration:none}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pri{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.danger{color:var(--bad)}
+.link{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:600;min-height:44px;color:inherit;text-decoration:none;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mnav{display:flex;align-items:center;justify-content:space-between}
+.mnav b{font-family:var(--display);font-size:17px}
+.mnav button{min-width:44px}
+.big{font:750 38px/1 var(--display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lbl{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.duo b{display:block;font-variant-numeric:tabular-nums;font-size:17px}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.bar i.w{background:var(--warn)}.bar i.b{background:var(--bad)}
+.cat{display:flex;flex-direction:column;gap:5px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center}
+.six .col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.six .area{height:90px;display:flex;align-items:flex-end}
+.six .area i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--accent);opacity:.35;min-height:2px}
+.six .cur i{opacity:1}
+.six span{font-size:11px;color:var(--muted)}
+.tx{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:10px 0;font-weight:400}
+.tx .e{font-size:20px;width:38px;height:38px;display:grid;place-items:center;background:var(--bg);border-radius:11px;flex:none}
+.tx .d{flex:1;min-width:0;overflow-wrap:anywhere}.tx .d b{display:block;font-weight:600}
+.alert{border-radius:14px;padding:12px 14px;background:var(--warnbg);color:var(--warn);font-weight:600}
+.alert.b{background:var(--badbg);color:var(--bad)}
+.fab{position:fixed;z-index:5;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 32px));bottom:calc(78px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
+.fab button{flex:1;min-width:0;min-height:54px;border-radius:16px;font-size:17px}
+.fab .in{background:var(--good);border-color:var(--good)}
+.donut{display:block;width:min(230px,100%);margin:auto}
+.donut text{fill:var(--fg);text-anchor:middle}
+.leg{display:flex;flex-direction:column;gap:8px}
+.leg .row span:first-child{min-width:0;overflow-wrap:anywhere}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+nav button{flex:1;max-width:184px;border-color:transparent;background:none;color:var(--muted);padding:8px 2px;font-size:14px}
+nav button.on{background:var(--bg);color:var(--accent)}
+.sheet{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--card);width:min(560px,100%);max-height:92%;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+input,select{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;color:var(--fg);min-height:48px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{padding:7px 10px;min-height:38px;font-size:14px;font-weight:500;border-radius:99px;background:var(--bg)}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.months button{padding:8px 2px;font-size:13px;background:var(--bg);text-transform:capitalize}
+.months button.paid{background:var(--c);border-color:var(--c);color:var(--on)}
+.months button.late{border-color:var(--bad);color:var(--bad)}
+.months button.now{box-shadow:0 0 0 2px var(--fg)}
+.pill{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--bg);color:var(--muted);align-self:flex-start}
+.pill.ok{color:var(--good)}.pill.w{background:var(--warnbg);color:var(--warn)}.pill.b{background:var(--badbg);color:var(--bad)}
+.toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;width:max-content;max-width:calc(100% - 32px)}
+</style>
+<div class="wrap" id="app"><h1>Meu caixa</h1><p class="muted">Carregando seus registros…</p></div>
+<div class="fab" id="fab" hidden><button class="pri" id="fabG"></button><button class="pri in" id="fabE">+ Entrada</button></div>
+<nav>
+ <button data-t="p">👤 Pessoal</button><button data-t="t">🎪 Profissional</button><button data-t="c">📅 Contas do mês</button>
+</nav>
+<div class="sheet" id="sheet" hidden><div id="sb"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+const C={
+p:{g:[["Mercado","🛒","mercado supermercado feira atacadao atacarejo assai hortifruti frutas carne padaria"],["Comida fora","🍔","almoco jantar lanche ifood restaurante pizza acai cafe hamburguer sushi sorvete marmita coxinha pastel"],["Moradia","🏠","aluguel condominio iptu reforma moveis financiamento casa"],["Contas da casa","💡","luz energia celpe neoenergia agua compesa gas internet celular telefone recarga"],["Transporte","🚗","gasolina uber 99 onibus estacionamento pedagio oficina carro moto combustivel alcool ipva etanol"],["Saúde","💊","farmacia remedio medico consulta exame dentista plano academia"],["Lazer","🎉","cinema praia bar cerveja show viagem passeio balada jogo hotel pousada"],["Roupas e compras","🛍️","roupa sapato tenis shopping shopee amazon mercado livre shein presente perfume"],["Cuidados pessoais","💈","cabelo barbeiro barba salao unha manicure"],["Educação","📚","escola faculdade curso livro material escolar mensalidade"],["Família e filhos","👨‍👩‍👧","filho filha mae pai esposa fralda brinquedo mesada baba"],["Assinaturas","📺","netflix spotify youtube prime disney icloud assinatura claude chatgpt"],["Pets","🐶","racao veterinario pet cachorro gato"],["Cartão e dívidas","💳","fatura cartao emprestimo juros parcela divida"],["Doações e igreja","🙏","dizimo oferta igreja doacao"],["Outros","📦",""]],
+e:[["Pró-labore / salário","💼","salario pro labore retirada"],["Renda extra","✨","extra bico venda comissao"],["Outras entradas","💰",""]]},
+t:{g:[["Funcionários e diárias","👷","diaria funcionario monitor garcom ajudante salario equipe montador recreador freelancer"],["Combustível e frete","⛽","gasolina diesel combustivel frete entrega pedagio uber 99 etanol"],["Veículos","🚚","oficina pneu oleo ipva seguro caminhao van carro moto revisao"],["Manutenção dos brinquedos","🧵","conserto manutencao remendo lona cola costura motor soprador"],["Compra de brinquedos","🏰","inflavel brinquedo pula piscina bolinha tobogã toboga cama elastica"],["Comida do coquetel","🥟","salgado doce insumo mercado carne queijo ingrediente bolo coquetel"],["Bebidas e gelo","🥤","refrigerante bebida gelo suco agua"],["Descartáveis e limpeza","🧽","descartavel copo prato guardanapo limpeza sabao alcool"],["Galpão e contas","🏭","aluguel galpao luz energia agua internet celular telefone"],["Divulgação","📣","anuncio instagram trafego panfleto banner meta ads google marketing site"],["Impostos e taxas","🧾","imposto das mei simples taxa contador contabilidade maquininha tarifa"],["Alimentação da equipe","🍱","almoco lanche marmita jantar"],["Empréstimos e parcelas","💳","emprestimo parcela financiamento fatura cartao juros"],["Outros","📦",""]],
+e:[["Aluguel de brinquedos","🎈","brinquedo inflavel aluguel pula piscina toboga festa"],["Coquetel","🍹","coquetel buffet"],["Sinal / reserva","🤝","sinal reserva entrada"],["Outras entradas","💰",""]]}};
+const EMP="Carro da empresa (usei no trabalho)";
+const SUBS=[[EMP,"🚚"]];
+const DEF=JSON.parse(JSON.stringify(C));
+let catSig="";
+function applyCats(){
+ const sig=JSON.stringify([docs.cats_p,docs.cats_t]);if(sig==catSig)return;catSig=sig;
+ for(const sc of["p","t"])for(const k of["g","e"]){const L=((docs["cats_"+sc]||{}).v||{})[k];
+  C[sc][k]=L&&L.length?L.map(x=>{const d=DEF[sc][k].find(y=>y[0]==x.o);return[x.n,x.i,d?d[2]:"",d?d[0]:null]}):DEF[sc][k]}
+ for(const q in IDX)delete IDX[q]}
+const orig=x=>x[3]===undefined?x[0]:x[3];
+const origOf=(sc,k,n)=>{const x=C[sc][k].find(y=>y[0]==n);return x?orig(x):null};
+const curOf=(sc,k,o)=>{const x=C[sc][k].find(y=>orig(y)==o);return x?x[0]:null};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const brl=n=>(n/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date;return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const addM=(ym,k)=>{let [y,m]=ym.split("-").map(Number);const d=new Date(y,m-1+k,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
+const mName=ym=>{const [y,m]=ym.split("-");return new Date(y,m-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})};
+const mShort=ym=>{const [y,m]=ym.split("-");return new Date(y,m-1,1).toLocaleDateString("pt-BR",{month:"short"}).replace(".","")};
+const dueDate=(ym,day)=>{const [y,m]=ym.split("-").map(Number);return new Date(y,m-1,Math.min(day,new Date(y,m,0).getDate()))};
+const daysTo=d=>{const n=new Date;return Math.round((d-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let docs={},ready=false,writable=true,note="",col=null,dl=null,chain=Promise.resolve();
+let pie="g",tab="p",month=today().slice(0,7);
+try{const t=localStorage.getItem("tab");if("ptc".includes(t)&&t)tab=t}catch{}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function merge(a,b){const o={...a};for(const k in b){const v=b[k];o[k]=v&&typeof v=="object"&&!Array.isArray(v)&&o[k]&&typeof o[k]=="object"?merge(o[k],v):v}return o}
+function write(id,patch){
+ const job=chain.then(async()=>{
+  if(col){const r=col.doc(id),s=await r.get();
+   if(s.exists)await r.update(patch);else await r.set(patch);
+  }else{const n={...docs,[id]:merge(docs[id]||{},clone(patch))};localStorage.setItem("caixa",JSON.stringify(n))}
+  docs[id]=merge(docs[id]||{},clone(patch));render()});
+ chain=job.catch(()=>{});return job}
+function remove(id){const job=chain.then(async()=>{
+  if(col)await col.doc(id).delete();
+  else{const n={...docs};delete n[id];localStorage.setItem("caixa",JSON.stringify(n))}
+  delete docs[id];render()});chain=job.catch(()=>{});return job}
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(t._);t._=setTimeout(()=>t.hidden=true,3200)}
+async function act(btn,fn,ok){if(btn)btn.disabled=true;
+ try{await fn();if(ok)toast(ok);return true}
+ catch(e){console.error(e);toast(e&&e.code=="quota_exceeded"?"O espaço de dados encheu. Apague registros antigos.":"Não deu para salvar. Confira a internet e tente de novo.");if(btn)btn.disabled=false;return false}}
+
+const txs=(sc,ym)=>Object.entries((docs["m_"+sc+"_"+ym]||{}).items||{}).filter(x=>x[1]).map(([id,v])=>({id,...v}));
+const limits=sc=>(docs["limits_"+sc]||{}).v||{};
+const bills=()=>Object.entries(docs).filter(([k])=>k.startsWith("b_")).map(([id,v])=>({id,...v}));
+const emoji=(sc,c)=>([...C[sc].g,...C[sc].e].find(x=>x[0]==c)||[0,"📦"])[1];
+/* Base interna de reconhecimento (não aparece na interface). Termos sem acento, separados por vírgula. */
+const KW={
+"Mercado":`mercado,supermercado,hipermercado,mercadinho,mercearia,minimercado,atacado,atacadao,atacarejo,atacadista,assai,assai atacadista,sendas,carrefour,big bompreco,bompreco,bom preco,hiper bompreco,todo dia,extra,extra supermercado,pao de acucar,arco mix,arcomix,novo atacarejo,atacado dos presentes,mix mateus,mateus,grupo mateus,armazem mateus,deskontao,leve mais,rm express,assaí,sams club,sam s club,makro,maxxi,fort atacadista,spani,roldao,gbarbosa,g barbosa,cencosud,unicompra,palato,hiperideal,cometa,sao luiz,nordestao,superfacil,super lagoa,preco bom,econ,dia supermercado,zona sul,prezunic,guanabara,savegnago,condor,angeloni,zaffari,bistek,giassi,muffato,mundial,sonda,oxxo,minuto pao de acucar,carrefour express,daki,cornershop,feira,feira livre,feirinha,feirao,ceasa,sacolao,hortifruti,horti,verdureiro,quitanda,frutaria,acougue,acogue,frigorifico,peixaria,mercado sao jose,mercado da madalena,mercado de afogados,mercado de casa amarela,mercado da encruzilhada,padaria,panificadora,panificacao,pao,paes,pao frances,pao de forma,pao integral,compras do mes,compra do mes,feira do mes,rancho,cesta basica,despensa,alimentos,mantimentos,comida de casa,arroz,feijao,macarrao,farinha,farofa,fuba,cuscuz,flocao,flocos de milho,goma,tapioca,macaxeira,mandioca,inhame,batata,batata doce,cebola,alho,tomate,cenoura,pimentao,coentro,cebolinha,alface,couve,repolho,pepino,abobora,jerimum,chuchu,beterraba,verdura,verduras,legume,legumes,fruta,frutas,banana,maca,laranja,limao,mamao,melancia,melao,manga,uva,abacaxi,abacate,goiaba,caju,acerola,maracuja,pitanga,graviola,umbu,caja,coco seco,carne,carne moida,carne de sol,charque,jerked beef,contrafile,alcatra,patinho,acem,picanha,costela,linguica,salsicha,presunto,mortadela,apresuntado,salame,bacon,frango,peito de frango,coxa,sobrecoxa,asinha,galinha,peru,peixe,tilapia,sardinha,atum,camarao,ovo,ovos,leite,leite em po,leite ninho,ninho,leite condensado,creme de leite,manteiga,margarina,queijo,queijo coalho,mussarela,muçarela,requeijao,iogurte,danone,nata,oleo de soja,azeite,dende,vinagre,sal,acucar,adocante,cafe em po,po de cafe,santa clara,sao braz,pilao,tres coracoes,maratá,marata,achocolatado,nescau,toddy,aveia,granola,cereal,sucrilhos,bolacha,biscoito,vitarella,treloso,piraque,bauducco,massa de bolo,fermento,maisena,molho,molho de tomate,extrato de tomate,ketchup,maionese,mostarda,tempero,colorau,cominho,pimenta,oregano,caldo knorr,sazon,milho,ervilha,azeitona,enlatados,congelados,polpa,polpa de fruta,gelatina,sadia,perdigao,seara,friboi,swift,qualy,itambe,betania,piracanjuba,natural da vaca,nestle,material de limpeza,produto de limpeza,produtos de limpeza,limpeza da casa,sabao,sabao em po,sabao em barra,omo,ala,brilhante,surf,amaciante,comfort,ype,detergente,limpol,desinfetante,pinho sol,veja multiuso,agua sanitaria,qboa,candida,cloro,lysoform,bombril,esponja de aco,palha de aco,esponja,bucha,pano de chao,pano de prato,flanela,vassoura,rodo,balde,saco de lixo,sacos de lixo,papel higienico,papel toalha,guardanapo,papel aluminio,papel filme,inseticida,baygon,raid,sbp,repelente de tomada,bom ar,lustra moveis,alcool de limpeza,fosforo,vela,carvao,itens de casa,utilidades,descartaveis,copo descartavel`,
+"Comida fora":`comida,comida fora,restaurante,restaurant,rest,lanchonete,lanche,lanches,lanchinho,pizzaria,pizza,piza,hamburgueria,hamburguer,hamburger,burger,burguer,sorveteria,sorvete,picole,cafeteria,cafe,cafezinho,cafe da manha,capuccino,cappuccino,bar,boteco,botequim,espetinho,espetaria,churrascaria,churrasco,rodizio,self service,a quilo,por quilo,buffet,bufe,delivery,ifood,i food,99food,99 food,rappi,keeta,aiqfome,ze delivery,uber eats,ubereats,mcdonalds,mc donalds,mcdonald,mc,mequi,meki,mac donalds,burger king,bk,bobs,bob s,subway,habibs,habib s,ragazzo,kfc,popeyes,giraffas,girafas,spoleto,china in box,gendai,dominos,domino s,pizza hut,outback,madero,jeronimo,coco bambu,camaroes,bode do no,entre amigos,parraxaxa,chica pitanga,leite restaurante,tio armenio,bonaparte,borsoi,galo padeiro,sao braz coffee,friday s,fridays,starbucks,cacau show,kopenhagen,brasil cacau,mr cheney,casa do pao de queijo,rei do mate,megamatte,fini,oakberry,the best acai,acai,acaiteria,milkshake,milk shake,milky moo,chiquinho,chiquinho sorvetes,fri sabor,frisabor,bacio di latte,jundia,sushi,sushiman,temaki,temakeria,japones,comida japonesa,yakisoba,chines,comida chinesa,arabe,esfiha,esfirra,kibe,quibe,shawarma,kebab,taco,burrito,mexicano,massa,lasanha,nhoque,parmegiana,strogonoff,estrogonofe,feijoada,sarapatel,buchada,bode,galeto,frango assado,arrumadinho,escondidinho,caldinho,caldo,sopa,cuscuz recheado,tapioca recheada,tapiocaria,cartola,bolo de rolo,souza leao,coxinha,cochinha,coxinhas,pastel,pasteis,pastelaria,empada,empadinha,salgado,salgados,salgadinho,enroladinho,risole,rissole,bolinha de queijo,bolinho,pao de queijo,misto,misto quente,sanduiche,sanduba,x burguer,x tudo,x salada,x bacon,cachorro quente,dogao,hot dog,passaporte,crepe,crepioca,waffle,panqueca,batata frita,fritas,batata recheada,macaxeira frita,petisco,tira gosto,porcao,marmita,marmitex,quentinha,quentinhas,prato feito,pf,almoco,almossar,almocar,almoso,jantar,janta,ceia,merenda,brunch,refeicao,praca de alimentacao,cantina,quiosque,barraca,barraquinha,food truck,trailer,conveniencia,refrigerante,refri,coca,coca cola,cocacola,guarana,guarana antarctica,antarctica,fanta,sprite,pepsi,kuat,sukita,dolly,soda,schweppes,h2oh,agua,agua mineral,agua com gas,agua de coco,indaia,santa joana,suco,sucos,vitamina de banana,limonada,caldo de cana,cha gelado,mate,energetico,red bull,redbull,monster,gatorade,powerade,doce,doces,docinho,sobremesa,brigadeiro,beijinho,bolo,torta,pudim,brownie,cookie,chocolate,bombom,trufa,bala,balas,chiclete,pirulito,pipoca,churros,donut,rosquinha,cocada,tapioca doce,dindin,din din,sacole,geladinho,raspa raspa,raspadinha,amendoim,castanha assada,milho assado,pamonha,canjica,snack,ruffles,doritos,cheetos,torcida,kitkat,trident,halls,lacta,bis`,
+"Moradia":`moradia,aluguel,aluguel da casa,aluguel do apartamento,aluguel apto,locacao imovel,imobiliaria,financiamento imobiliario,financiamento da casa,financiamento do apartamento,financiamento casa,parcela da casa,parcela do apartamento,prestacao da casa,prestacao do apartamento,minha casa minha vida,condominio,taxa condominial,taxa extra condominio,sindico,iptu,taxa de bombeiros,taxa de lixo,laudemio,seguro residencial,manutencao residencial,manutencao da casa,conserto da casa,reforma,obra,pedreiro,servente,mestre de obras,pintor,pintura da casa,eletricista,encanador,bombeiro hidraulico,desentupidora,desentupimento,marceneiro,marcenaria,serralheiro,serralheria,vidraceiro,vidracaria,gesseiro,gesso,chaveiro,dedetizacao,dedetizadora,jardineiro,jardinagem,piscineiro,limpeza de fossa,impermeabilizacao,telhado,calha,goteira,infiltracao,material de construcao,materiais de construcao,construcao,deposito de construcao,armazem coral,ferreira costa,home center,leroy,leroy merlin,telhanorte,c c,cec,obramax,quero quero,cimento,areia,brita,tijolo,bloco,telha,argamassa,rejunte,ceramica,porcelanato,azulejo,piso,revestimento,tinta,tintas,suvinil,coral,iquine,massa corrida,selador,pincel,rolo de pintura,lixa,cano,tubo pvc,tigre,torneira,chuveiro,lorenzetti,ducha,vaso sanitario,pia,caixa dagua,caixa d agua,fiacao,tomada,interruptor,disjuntor,lampada,luminaria,fechadura,cadeado,dobradica,prego,parafuso,bucha de parede,furadeira,parafusadeira,martelo,ferramenta,ferramentas,escada,mangueira,moveis,movel,sofa,poltrona,cama,cama box,colchao,ortobom,castor,guarda roupa,armario,mesa,cadeira de jantar,estante,rack,painel tv,comoda,criado mudo,escrivaninha,beliche,berco de madeira,rede de dormir,tok stok,tokstok,etna,mobly,madeiramadeira,madeira madeira,eletrodomestico,eletrodomesticos,eletro,geladeira,refrigerador,freezer,frigobar,fogao,cooktop,forno,microondas,micro ondas,airfryer,air fryer,fritadeira,liquidificador,batedeira,cafeteira,sanduicheira,panela eletrica,panela de pressao,panela,panelas,frigideira,tramontina,brastemp,consul,electrolux,esmaltec,mondial,britania,arno,philco,midea,lava loucas,maquina de lavar,lavadora,tanquinho,secadora,ferro de passar,aspirador,ventilador,ar condicionado,split,climatizador,purificador de agua,filtro de agua,bebedouro,manutencao do ar,limpeza do ar,instalacao,tecnico da geladeira,conserto da geladeira,conserto do fogao,cortina,persiana,tapete,cama mesa banho,lencol,toalha de mesa,travesseiro,cobertor,edredom,utensilios,loucas,pratos,copos,talheres,decoracao,quadro,espelho,planta,vaso de planta,camicado,havan,diarista,faxina,faxineira,empregada,empregada domestica,domestica,esocial domestico,caseiro,lavanderia,passadeira,servico domestico,servicos domesticos,cozinheira,alarme,camera de seguranca,cerca eletrica,interfone,portao eletronico,mudanca,carreto da mudanca`,
+"Contas da casa":`contas da casa,conta de casa,luz,conta de luz,conta luz,energia,conta de energia,energia eletrica,eletricidade,neoenergia,neo energia,neoenergia pernambuco,celpe,coelba,cosern,enel,cpfl,cemig,copel,equatorial,energisa,light,conta de agua,conta agua,conta da agua,agua e esgoto,fatura de agua,fatura da agua,fatura de luz,fatura da luz,fatura de energia,fatura da internet,fatura do celular,fatura do telefone,compesa,brk,brk ambiental,caern,cagece,cagepa,casal,embasa,sabesp,cedae,esgoto,saneamento,taxa de agua,carro pipa,gas,gas de cozinha,botijao,botijao de gas,bujao,gas encanado,copergas,ultragaz,nacional gas,liquigas,supergasbras,agua do condominio,galao de agua,garrafao de agua,garrafao,internet,internet residencial,internet de casa,wifi,wi fi,banda larga,fibra,fibra optica,provedor,brisanet,brisa net,vivo,vivo fibra,claro,claro net,net,net claro,tim,tim live,oi,oi fibra,nio,desktop,giga mais,gigamais,alloha,algar,sky,starlink,mob telecom,telefone,telefone fixo,telefone residencial,conta de telefone,conta do celular,conta celular,plano de celular,plano do celular,plano controle,pos pago,pre pago,recarga,recarga de celular,credito celular,creditos,chip,televisao,tv a cabo,tv por assinatura,claro tv,sky tv,vivo tv,antena,parabolica,contas domesticas,iluminacao publica`,
+"Transporte":`transporte,uber,uber black,uber moto,99,99pop,99 pop,99moto,99 moto,99taxi,cabify,indrive,in drive,indriver,taxi,taxista,mototaxi,moto taxi,corrida,transporte por aplicativo,onibus,busao,passagem de onibus,vem,cartao vem,recarga vem,grande recife,urbana pe,metro,metrorec,cbtu,brt,vlt,trem,van,kombi,lotacao,alternativo,balsa,barco,combustivel,combustiveis,gasolina,gasosa,gasolina aditivada,gasolina comum,etanol,alcool combustivel,alcool do carro,diesel,oleo diesel,s10,gnv,gas natural veicular,arla,abastecimento,abastecer,abasteci,tanque,encher o tanque,posto,posto de gasolina,posto de combustivel,posto ipiranga,ipiranga,shell,shell box,petrobras,posto br,br mania,vibra,ale,posto ale,raizen,dislub,setta,abastece ai,premmia,estacionamento,estacionar,zona azul,flanelinha,valet,vaga,estapar,indigo park,pedagio,sem parar,semparar,conectcar,veloe,taggy,move mais,rota do atlantico,via mangue,ponte do paiva,oficina,oficina mecanica,mecanico,mecanica,autocenter,auto center,auto eletrica,eletricista de carro,funilaria,lanternagem,martelinho,chapeacao,pintura do carro,borracharia,borracheiro,pneu,pneus,remendo de pneu,calibragem,alinhamento,balanceamento,cambagem,dpaschoal,pneustore,pirelli,goodyear,firestone,bridgestone,michelin,revisao,revisao do carro,revisao da moto,troca de oleo,oleo do motor,oleo do carro,oleo da moto,lubrax,mobil,filtro de oleo,filtro de ar,velas do carro,correia,embreagem,freio,pastilha de freio,disco de freio,amortecedor,suspensao,escapamento,radiador,aditivo,bateria do carro,bateria da moto,bateria moura,moura,heliar,palheta,farol,lanterna do carro,retrovisor,parabrisa,para brisa,autopecas,auto pecas,pecas do carro,pecas da moto,peca do carro,peca da moto,motopecas,moto pecas,relacao da moto,kit relacao,capacete,lavagem,lava jato,lavajato,lava rapido,lavagem do carro,lavagem da moto,lavar o carro,polimento,insulfilm,carro,moto,motocicleta,bicicleta,bike,conserto da bike,patinete,veiculo,automovel,ipva,licenciamento,detran,dpvat,emplacamento,cnh,habilitacao,autoescola,auto escola,vistoria,seguro do carro,seguro da moto,seguro auto,porto seguro auto,rastreador,guincho,reboque,aluguel de carro,locadora,localiza,movida,unidas,passagem,rodoviaria,clickbus,buser,progresso,itapemirim,guanabara onibus`,
+"Saúde":`saude,farmacia,farmacias,drogaria,drogasil,droga raia,raia,raia drogasil,pague menos,paguemenos,extrafarma,extra farma,drogaria sao paulo,pacheco,panvel,venancio,araujo,permanente,farmacia permanente,farmacias permanente,big ben,farmacia do trabalhador,independente,pharmapele,manipulacao,farmacia de manipulacao,ultrafarma,medicamento,medicamentos,medicacao,remedio,remedios,remedinho,generico,comprimido,capsula,xarope,pomada,colirio,dipirona,novalgina,dorflex,paracetamol,tylenol,ibuprofeno,advil,alivium,aspirina,neosaldina,buscopan,torsilax,amoxicilina,azitromicina,antibiotico,antiinflamatorio,anti inflamatorio,nimesulida,omeprazol,pantoprazol,losartana,metformina,insulina,ozempic,mounjaro,wegovy,saxenda,rivotril,clonazepam,sertralina,fluoxetina,ritalina,venvanse,anticoncepcional,antialergico,loratadina,allegra,dramin,plasil,luftal,eno,sal de fruta,engov,epocler,soro,soro fisiologico,descongestionante,neosoro,sorine,vick,benegrip,cimegripe,resfenol,vitamina,vitaminas,vitamina c,vitamina d,complexo b,polivitaminico,suplemento,suplementos,whey,whey protein,creatina,omega 3,lavitan,centrum,seringa,seringas,agulha,gaze,esparadrapo,curativo,band aid,atadura,algodao,alcool 70,alcool em gel,mascara cirurgica,luva cirurgica,termometro,glicosimetro,fita de glicose,medidor de pressao,nebulizador,inalador,bombinha,aerolin,materiais medicos,material medico,cadeira de rodas,muleta,aparelho auditivo,consulta,consulta medica,medico,medica,doutor,doutora,dr,dra,clinico,clinico geral,cardiologista,dermatologista,ginecologista,obstetra,pediatra,urologista,ortopedista,oftalmologista,otorrino,neurologista,psiquiatra,endocrinologista,gastro,gastroenterologista,oncologista,geriatra,nutricionista,nutrologo,psicologo,psicologa,terapia,terapeuta,fonoaudiologo,fono,fisioterapia,fisioterapeuta,fisio,pilates,quiropraxia,acupuntura,enfermeira,enfermeiro,cuidador,hospital,hospitalar,pronto socorro,emergencia,urgencia,upa,internacao,cirurgia,operacao medica,anestesia,parto,pre natal,hospital portugues,real hospital portugues,santa joana recife,hospital esperanca,esperanca,memorial sao jose,imip,unimed recife,clinica,policlinica,consultorio,dentista,odonto,odontologia,odontologico,ortodontista,aparelho dentario,manutencao do aparelho,canal dentario,obturacao,extracao,siso,implante dentario,protese,dentadura,clareamento dental,limpeza dental,odontoprev,oral sin,odontocompany,sorridents,exame,exames,exame de sangue,hemograma,raio x,raiox,ultrassom,ultrassonografia,tomografia,ressonancia,endoscopia,colonoscopia,mamografia,eletrocardiograma,ecocardiograma,biopsia,checkup,check up,laboratorio,lab,cerpe,boris berenstein,marcelo magalhaes,fleury,dasa,lavoisier,sabin,hermes pardini,teste de covid,teste de gravidez,vacina,vacinacao,injecao,plano de saude,convenio,convenio medico,coparticipacao,unimed,hapvida,hap vida,bradesco saude,sulamerica,sul america,amil,notredame,intermedica,cassi,geap,sassepe,dr consulta,oculos de grau,lente de grau,lentes de contato,otica,oticas,oticas diniz,diniz,oticas carol,chilli beans grau,armacao,academia,smart fit,smartfit,bluefit,blue fit,selfit,self it,bodytech,crossfit,cross fit,personal,personal trainer,musculacao,natacao,wellhub,gympass,totalpass,total pass`,
+"Lazer":`lazer,cinema,cinemark,cinepolis,uci,kinoplex,moviecom,centerplex,cine sao luiz,filme,sessao de cinema,ingresso,ingressos,entrada do show,sympla,eventim,ingresse,bilheteria,teatro,teatro santa isabel,teatro guararapes,peca de teatro,stand up,circo,show,shows,concerto,festival,festa,festas,festinha,aniversario,confraternizacao,evento,eventos,balada,boate,casa noturna,night,pagode,samba,forro,brega,seresta,vaquejada,carnaval,galo da madrugada,abada,camarote,bloco de carnaval,sao joao,sao joao de caruaru,reveillon,parque,parques,parque de diversao,parque aquatico,mirabilandia,veneza water park,beach park,hot park,hopi hari,thermas,game station,hot zone,playland,fliperama,zoologico,zoo,dois irmaos,aquario,museu,instituto ricardo brennand,brennand,oficina brennand,marco zero,catamara,passeio,passeios,passeio de barco,passeio de buggy,buggy,mergulho,trilha,excursao,tour,praia,boa viagem praia,porto de galinhas,muro alto,maracaipe,carneiros,praia dos carneiros,tamandare,itamaraca,noronha,fernando de noronha,maragogi,joao pessoa,pipa,gravata,garanhuns,caruaru,olinda,guarda sol,barraca de praia,piscina,clube,day use,dayuse,resort,hotel,pousada,hostel,hospedagem,airbnb,booking,decolar,123milhas,maxmilhas,cvc,hurb,trivago,viagem,viagens,ferias,passagem aerea,passagem de aviao,aviao,voo,gol linhas,latam,azul linhas,cruzeiro,camping,chale,sitio para alugar,jogo,jogos,game,games,videogame,playstation,psn,ps plus,xbox,game pass,nintendo,steam,epic games,roblox,robux,free fire,diamantes free fire,fortnite,vbucks,valorant,riot,league of legends,fifa,ea sports,ea fc,entretenimento,diversao,recreacao,atividade recreativa,boliche,sinuca,bilhar,karaoke,kart,paintball,escape room,laser tag,pesque pague,pescaria,pesca,futebol,pelada,racha,baba,society,aluguel de quadra,quadra,campo de futebol,beach tennis,futevolei,surf aula,estadio,arena pernambuco,ilha do retiro,arruda,aflitos,jogo do sport,sport recife,nautico,santa cruz futebol,socio torcedor,aposta,apostas,bet,betano,bet365,superbet,sportingbet,blaze,loteria,lotofacil,mega sena,quina,raspadinha da loteria,jogo do bicho,cerveja,cervejas,cerva,breja,chopp,chope,heineken,brahma,skol,itaipava,amstel,budweiser,corona,spaten,stella,petra,devassa,bebida alcoolica,bebidas alcoolicas,vinho,whisky,uisque,vodka,cachaca,pitu,gin,rum,drink,drinks,caipirinha,caipiroska,happy hour,resenha,role,rolezinho,saida com amigos,narguile`,
+"Roupas e compras":`roupa,roupas,vestuario,camisa,camisas,camiseta,camisetas,blusa,blusas,regata,polo,calca,calcas,jeans,bermuda,bermudas,short,shorts,saia,vestido,macacao,jaqueta,casaco,moletom,agasalho,terno,blazer,paleto,gravata de roupa,cueca,cuecas,calcinha,sutia,lingerie,pijama,meia,meias,biquini,maio,sunga,fantasia,uniforme,farda,tenis,tennis,sapato,sapatos,sapatenis,sapatilha,sandalia,sandalias,chinelo,chinelos,havaianas,kenner,bota,botas,chuteira,salto,tamanco,crocs,nike,adidas,puma,olympikus,mizuno,asics,new balance,vans,converse,all star,fila,under armour,centauro,netshoes,decathlon,bolsa,bolsas,mochila,carteira,cinto,bone,chapeu,oculos de sol,oculos escuro,acessorio,acessorios,brinco,colar,pulseira,anel,alianca,corrente,joia,joias,semijoia,bijuteria,vivara,pandora,relogio,relogios,smartwatch,apple watch,casio,technos,mala,mala de viagem,renner,lojas renner,riachuelo,cea,c a,marisa,pernambucanas,lojas avenida,hering,reserva,aramis,colcci,farm,zara,youcom,torra,caedu,emmanuelle,esposende,di santinni,santa cruz do capibaribe,moda center,feira da sulanca,sulanca,toritama,brecho,costureira,costura,alfaiate,sapateiro,tecido,aviamentos,shopping,shopping recife,riomar,rio mar,shopping tacaruna,tacaruna,plaza shopping,shopping guararapes,patteo,shopping boa vista,north way,camara shopping,loja,lojinha,loja virtual,compra online,compras online,shopee,shopee pay,mercado livre,mercadolivre,meli,amazon,amazon compra,aliexpress,ali express,shein,shen,temu,tiktok shop,olx,enjoei,magalu,magazine luiza,casas bahia,casas bahias,ponto frio,lojas americanas,americanas,submarino,shoptime,fast shop,fastshop,kabum,pichau,terabyte,lojas guido,insinuante,ricardo eletro,zenir,armazem paraiba,novo mundo,le biscuit,miniso,daiso,loja de 1 99,variedades,armarinho,presente,presentes,lembrancinha,eletronico,eletronicos,celular,celulares,smartphone,iphone,ipad,apple,samsung,galaxy,motorola,moto g,xiaomi,redmi,poco,realme,capinha,pelicula,carregador,cabo usb,cabo,power bank,powerbank,fone,fones,fone de ouvido,headset,airpods,jbl,caixa de som,alexa,echo dot,tablet,kindle,computador,computadores,pc,notebook,laptop,macbook,dell,lenovo,acer,asus,positivo,monitor,teclado,mouse,impressora,cartucho,toner,pendrive,pen drive,hd externo,ssd,memoria ram,placa de video,roteador,webcam,tv nova,televisor,smart tv,soundbar,projetor,camera,gopro,drone,console,controle de videogame,conserto do celular,tela do celular,assistencia tecnica,conserto do notebook,livraria de compras,papelaria,isqueiro`,
+"Cuidados pessoais":`cuidados pessoais,barbearia,barbeiro,barber,barber shop,barbershop,barba,bigode,corte de cabelo,corte,cabelo,cabelinho,cabeleireiro,cabeleireira,cabelereiro,cabelereira,salao,salao de beleza,escova,chapinha,progressiva,alisamento,hidratacao capilar,luzes,mechas,tintura,tintura de cabelo,coloracao,megahair,mega hair,trancas,manicure,pedicure,unha,unhas,unha em gel,esmalte,esmalteria,esmalteira,podologo,podologia,sobrancelha,sobrancelhas,designer de sobrancelha,henna,cilios,extensao de cilios,lash,micropigmentacao,depilacao,depilar,depilador,cera depilatoria,laser depilacao,espaco laser,espacolaser,estetica,esteticista,clinica de estetica,limpeza de pele,botox,preenchimento,harmonizacao,peeling,drenagem,drenagem linfatica,massagem,massagista,spa,bronzeamento,tatuagem,tatuador,piercing,maquiagem,maquiador,maquiadora,make,batom,base de maquiagem,rimel,blush,po compacto,delineador,cosmetico,cosmeticos,perfume,perfumes,perfumaria,colonia,body splash,desodorante,rexona,nivea,dove,boticario,o boticario,natura,avon,eudora,quem disse berenice,sephora,mary kay,jequiti,granado,phebo,loccitane,o universo da beleza,skincare,skin care,protetor solar,filtro solar,bloqueador solar,hidratante,creme,creme facial,creme de pele,acido hialuronico,serum,cerave,la roche,la roche posay,vichy,neutrogena,principia,sallve,creamy,higiene,higiene pessoal,produto de higiene,produtos de higiene,sabonete,sabonete liquido,shampoo,xampu,shampu,condicionador,mascara capilar,creme de pentear,pomada de cabelo,gel de cabelo,salon line,seda,pantene,elseve,clear,head shoulders,pasta de dente,creme dental,colgate,sensodyne,oral b,close up,escova de dente,fio dental,enxaguante,listerine,cotonete,absorvente,sempre livre,intimus,coletor menstrual,aparelho de barbear,lamina,gillette,bic barbear,prestobarba,espuma de barbear,pos barba,barbeador,maquina de cortar cabelo,secador,secador de cabelo,pente,lenco umedecido,talco,preservativo,camisinha`,
+"Educação":`educacao,escola,escolinha,colegio,colegio gge,gge,colegio boa viagem,colegio santa maria,colegio damas,damas,colegio marista,marista,salesiano,colegio motivo,motivo,colegio decisao,decisao,colegio equipe,fazer crescer,colegio agnes,agnes,escola americana,abc escola,creche,bercario,hotelzinho,mensalidade,mensalidade escolar,mensalidade da escola,mensalidade da faculdade,matricula,rematricula,faculdade,facul,universidade,unicap,catolica,ufpe,ufrpe,upe,uninassau,mauricio de nassau,unifg,fps,faculdade pernambucana de saude,estacio,unopar,anhanguera,unip,uninter,unicesumar,cruzeiro do sul,fafire,esuda,fbv,wyden,unit,tiradentes,cesar school,senac,senai,sesi,sesc curso,sebrae,ifpe,pos graduacao,posgraduacao,mba,mestrado,doutorado,especializacao,graduacao,tcc,curso,cursos,cursinho,curso online,curso tecnico,curso de ingles,aula,aulas,aula particular,professor,professora,reforco,reforco escolar,explicador,tutoria,mentoria,treinamento,workshop,palestra,seminario,congresso,certificado,certificacao,taxa de inscricao,inscricao do concurso,concurso,enem,vestibular,simulado,estrategia concursos,gran cursos,qconcursos,descomplica,alura,udemy,coursera,hotmart,kiwify,eduzz,rocketseat,dio,domestika,duolingo,babbel,cambly,open english,wizard,ccaa,fisk,cna,cultura inglesa,yazigi,abaenglish,abA,brasas,kumon,supera,microlins,plataforma educacional,plataformas educacionais,livro,livros,livro didatico,livros didaticos,livraria,livraria jaqueira,jaqueira livraria,leitura,saraiva,estante virtual,apostila,apostilas,material escolar,material didatico,caderno,cadernos,caneta,canetas,lapis,borracha escolar,apontador,estojo,mochila escolar,cola escolar,regua,compasso,calculadora,fichario,resma,papel a4,xerox,copias,impressao,impressoes,encadernacao,plastificacao,transporte escolar,formatura,anuidade escolar,diploma,historico escolar,aula de musica,aula de violao,aula de canto,aula de danca,aula de natacao`,
+"Família e filhos":`familia,familiar,despesa familiar,despesas familiares,filho,filha,filhos,filhas,meu filho,minha filha,menino,menina,crianca,criancas,bebe,nenem,neném,enteado,enteada,neto,neta,sobrinho,sobrinha,afilhado,afilhada,mae,mainha,pai,painho,vo,avo,vovo,vovó,irmao,irma,esposa,esposo,marido,mulher,namorada,namorado,noiva,noivo,sogra,sogro,tia,tio,primo,prima,fralda,fraldas,pampers,huggies,mamypoko,personal baby,turma da monica,lenco umedecido bebe,pomada assadura,bepantol baby,hipoglos,mamadeira,chupeta,bico de bebe,leite de bebe,formula infantil,aptamil,nan,nestogeno,mucilon,papinha,enxoval,cha de bebe,cha revelacao,carrinho de bebe,bebe conforto,cadeirinha,berco,banheira de bebe,brinquedo,brinquedos,brinquedo infantil,brinquedos infantis,boneca,boneco,carrinho de brinquedo,lego,pelucia,ri happy,rihappy,pbkids,loja de brinquedo,roupa infantil,roupas infantis,roupa de bebe,roupa do bebe,roupa da crianca,roupa do menino,roupa da menina,roupa do filho,roupa da filha,sapato infantil,tenis infantil,moda infantil,alo bebe,brandili,malwee kids,material infantil,pensao,pensao alimenticia,mesada,baba do bebe,babysitter,baby sitter,atividade escolar,atividades escolares,passeio da escola,lanche da escola,dia das maes,dia dos pais,dia das criancas,presente do filho,presente da filha,aniversario do filho,aniversario da filha,festa do filho,festa da filha,batizado,casamento,ajuda pra mae,ajuda pro pai,ajuda para minha mae,ajuda para meu pai,pix pra mae,pix pro pai,pix mainha,pix painho,asilo,casa de repouso`,
+"Assinaturas":`assinatura,assinaturas,assinatura mensal,mensalidade app,plano mensal,recorrente,mensalidade recorrente,netflix,netfix,netiflix,netflx,spotify,spotfy,spotifi,youtube,youtube premium,youtube music,yt premium,amazon prime,prime,prime video,disney,disney plus,disney+,star plus,hbo,hbo max,max,paramount,paramount plus,globoplay,globo play,premiere,telecine,apple tv,apple music,apple one,apple arcade,icloud,i cloud,google one,google drive,google fotos,google workspace,dropbox,onedrive,one drive,armazenamento,armazenamento em nuvem,nuvem,microsoft 365,office 365,office,microsoft,adobe,photoshop,lightroom,creative cloud,canva,canva pro,capcut,capcut pro,figma,notion,trello,slack,zoom,chatgpt,chat gpt,openai,claude,claude pro,anthropic,gemini,perplexity,midjourney,copilot,github,cursor,lovable,replit,deezer,tidal,amazon music,palco mp3,sua musica premium,audible,kindle unlimited,skeelo,crunchyroll,mubi,looke,dazn,nba league pass,cazetv,twitch,discord,nitro,patreon,onlyfans,x premium,twitter,meta verified,telegram premium,linkedin premium,tinder,bumble,meli mais,meli plus,ifood clube,clube ifood,uber one,rappi prime,shopee vip,app,apps,aplicativo,aplicativos,aplicativo pago,app pago,play store,google play,app store,software,softwares,licenca,antivirus,norton,kaspersky,mcafee,vpn,nordvpn,dominio,hospedagem de site,hostinger,locaweb,godaddy,registro br,wix,iptv,streaming,clube de assinatura,wine,tag livros,jornal,revista,jc digital,folha de sao paulo,o globo`,
+"Pets":`pet,pets,petshop,pet shop,racao,racoes,racao de cachorro,racao de gato,sache,petisco de cachorro,biscoito de cachorro,osso,golden racao,premier pet,royal canin,pedigree,whiskas,friskies,purina,dog chow,cat chow,granplus,gran plus,special dog,special cat,formula natural,areia de gato,areia sanitaria,granulado,tapete higienico,veterinario,veterinaria,vet,clinica veterinaria,hospital veterinario,banho e tosa,banho tosa,tosa,tosador,adestrador,adestramento,passeador,dog walker,hotel pet,hotel de cachorro,creche pet,creche de cachorro,medicamento veterinario,remedio do cachorro,remedio do gato,vermifugo,antipulgas,anti pulgas,bravecto,nexgard,simparic,frontline,seresto,vacina antirrabica,antirrabica,vacina v10,vacina v8,castracao,castrar,coleira,guia de cachorro,peitoral,focinheira,casinha de cachorro,caminha do cachorro,arranhador,brinquedo de cachorro,brinquedo de gato,comedouro,bebedouro pet,caixa de transporte pet,aquario de peixe,racao de peixe,gaiola,alpiste,animal,animais,animal domestico,cachorro,cachorra,cachorrinho,cachorrinha,dog,doguinho,cao,caes,gato,gata,gatinho,gatinha,felino,canino,passarinho,calopsita,papagaio,hamster,coelho,tartaruga,cobasi,petz,petlove,pet love,dog life`,
+"Cartão e dívidas":`cartao,cartoes,cartao de credito,credito,fatura,fatura do cartao,pagamento do cartao,pagamento de fatura,pagar cartao,pagar fatura,rotativo,anuidade,anuidade do cartao,nubank,nu bank,roxinho,banco inter,cartao inter,c6,c6 bank,itau,itaucard,bradesco,bradescard,santander,caixa economica,cartao caixa,banco do brasil,ourocard,banco pan,picpay,mercado pago,pagbank,pagseguro,will bank,willbank,neon,next,btg,xp cartao,digio,porto bank,credicard,sicredi,sicoob,banco do nordeste,bnb,cartao renner,cartao riachuelo,cartao hipercard,hipercard,visa,mastercard,elo,amex,american express,emprestimo,emprestimos,imprestimo,emprestimo consignado,consignado,emprestimo pessoal,crefisa,agiota,financiamento,financiamento do carro,financiamento da moto,financiamento do veiculo,parcela do carro,parcela da moto,prestacao do carro,prestacao da moto,consorcio,parcela do consorcio,juros,multa,multas,multa de transito,multa do carro,multa de atraso,mora,encargos,iof,cheque especial,tarifa bancaria,tarifa,taxa do banco,taxa bancaria,renegociacao,renegociar,acordo,acordo serasa,serasa,spc,boa vista scpc,desenrola,limpa nome,divida,dividas,debito atrasado,atrasado,parcela,parcelas,parcelamento,parcela de divida,parcela do emprestimo,prestacao,prestacoes,carne,carne da loja,crediario,boleto atrasado,nota promissoria,fies,protesto,cartorio divida,quitar,quitacao,amortizacao`,
+"Doações e igreja":`dizimo,dizimos,dizmo,disimo,oferta,ofertas,oferta da igreja,primicia,primicias,voto na igreja,igreja,igrejas,paroquia,capela,catedral,basilica,matriz,missa,culto,assembleia de deus,assembleia,batista,igreja batista,presbiteriana,metodista,adventista,universal,igreja universal,iurd,quadrangular,lagoinha,deus e amor,congregacao,congregacao crista,centro espirita,espirita,terreiro,templo,sinagoga,mesquita,pastor,padre,missoes,missionario,missionaria,obra missionaria,contribuicao,contribuicoes,contribuicao religiosa,campanha da igreja,campanha,campanha beneficente,beneficente,beneficencia,caridade,instituicao de caridade,doacao,doacoes,doar,doei,donativo,esmola,ajuda ao proximo,vaquinha,rifa,rifa beneficente,ong,crianca esperanca,teleton,aacd,gacc,cruz vermelha,medicos sem fronteiras,unicef,greenpeace,legiao da boa vontade,lbv,abrigo,orfanato,lar dos idosos,sopao,cesta solidaria,natal solidario,acao social,retiro espiritual,encontro com deus,acampamento da igreja,biblia`,
+"Outros":`cartorio,correios,sedex,despachante,advogado,contador,imposto de renda,irpf,darf,seguro de vida,funerario,funerária,plano funerario`};
+const STOP=new Set("a o as os e de do da dos das d em no na nos nas um uma uns umas pra pro para por com p q que meu minha meus minhas seu sua ao aos pelo pela".split(" "));
+const toks=s=>norm(String(s).replace(/\+/g," plus ")).split(" ").filter(w=>w&&!STOP.has(w)&&(!/^\d+$/.test(w)||w=="99"||w=="365"));
+const sing=w=>w.length>4&&w.endsWith("s")?w.slice(0,-1):w;
+const canon=s=>toks(s).map(sing).join(" ");
+const IDX={};
+function index(sc,kind){
+ const key=sc+kind;if(IDX[key])return IDX[key];
+ const phrase=new Map,words=[];
+ for(const [name,,kw] of C[sc][kind]){
+  const o=origOf(sc,kind,name),list=o==null?[name]:sc=="p"&&kind=="g"?(KW[o]||"").split(",").concat(o==name?[]:[name]):kw.split(" ").concat(o==name?[]:[name]);
+  for(const t of list){const c=canon(t);if(c&&!phrase.has(c)){phrase.set(c,name);if(!c.includes(" ")&&c.length>=5)words.push(c)}}}
+ return IDX[key]={phrase,words}}
+function dist(a,b,max){
+ if(Math.abs(a.length-b.length)>max)return max+1;
+ let p2=null,p=Array.from({length:b.length+1},(_,j)=>j);
+ for(let i=1;i<=a.length;i++){const c=[i];
+  for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));
+   if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])c[j]=Math.min(c[j],p2[j-2]+1)}
+  p2=p;p=c}
+ return p[b.length]}
+/* contexto: estas palavras decidem a categoria mesmo que o resto aponte para outra */
+const CTX=[["Pets",/\b(cachorro|cachorra|cachorrinho|cachorrinha|doguinho|gato|gata|gatinho|gatinha|pet|veterinari[oa])\b/,/cachorro quente/],
+ ["Família e filhos",/\b(infantil|infanti)\b/,null]];
+function guess(sc,kind,text){
+ const t=canon(text);if(t.length<2)return null;
+ const ok=n=>C[sc][kind].some(x=>x[0]==n),pt=" "+t+" ";
+ const L=(docs["learn_"+sc]||{}).v||{};
+ let lb=null,ll=0;
+ for(const key in L){if(!key.startsWith(kind+":")||!ok(L[key]))continue;
+  const c=canon(key.slice(2));if(!c)continue;
+  if(c==t)return L[key];
+  if(c.length>=3&&c.length>ll&&pt.includes(" "+c+" ")){ll=c.length;lb=L[key]}}
+ if(lb)return lb;
+ if(sc=="p"&&kind=="g")for(const [cat,re,not] of CTX)if(re.test(t)&&!(not&&not.test(t))&&curOf(sc,kind,cat))return curOf(sc,kind,cat);
+ const {phrase,words}=index(sc,kind),w=t.split(" "),used=[],score={};
+ for(let n=Math.min(5,w.length);n>=1;n--)for(let i=0;i+n<=w.length;i++){
+  if(used.slice(i,i+n).some(Boolean))continue;
+  const cat=phrase.get(w.slice(i,i+n).join(" "));
+  if(!cat)continue;
+  for(let j=i;j<i+n;j++)used[j]=true;
+  let s=n*n*10-i;
+  if(sc=="p"&&kind=="g"&&origOf(sc,kind,cat)=="Família e filhos"&&n==1)s=3; /* "remédio do meu filho" continua Saúde */
+  score[cat]=(score[cat]||0)+s}
+ let best=null,bs=0;for(const c in score)if(score[c]>bs){bs=score[c];best=c}
+ if(best)return best;
+ let bd=9;
+ for(const x of w){if(x.length<5)continue;const max=x.length>=8?2:1;
+  for(const k of words){if(k[0]!=x[0])continue;const d=dist(x,k,max);
+   if(d<=max&&d<bd){bd=d;best=phrase.get(k)}}}
+ if(best)return best;
+ const last=w[w.length-1];
+ if(last.length>=4){const c=new Set(words.filter(k=>k.startsWith(last)).map(k=>phrase.get(k)));if(c.size==1)return[...c][0]}
+ return null}
+function billInfo(b){
+ const now=today().slice(0,7),paid=b.paid||{};
+ let next=b.start;while(paid[next])next=addM(next,1);
+ let ahead=0,k=addM(now,1);while(paid[k]){ahead++;k=addM(k,1)}
+ let late=0;for(let m=b.start;m<=now;m=addM(m,1))if(!paid[m]&&daysTo(dueDate(m,b.day))<0)late++;
+ const d=daysTo(dueDate(next,b.day));
+ return{next,ahead,late,d}}
+const when=d=>d<0?(d==-1?"venceu ontem":"venceu há "+-d+" dias"):d==0?"vence hoje":d==1?"vence amanhã":"vence em "+d+" dias";
+
+function donut(sc,all){
+ const by={};all.filter(x=>x.k==pie).forEach(x=>by[x.c]=(by[x.c]||0)+x.v);
+ let a=Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([n,v])=>({l:emoji(sc,n)+" "+n,v}));
+ if(a.length>7)a=[...a.slice(0,6),{l:"Demais categorias",v:a.slice(6).reduce((s,x)=>s+x.v,0)}];
+ const T=a.reduce((s,x)=>s+x.v,0),R=80,L=2*Math.PI*R;let o=0;
+ const arcs=a.map((x,i)=>{const w=x.v/T*L,c=`<circle cx="100" cy="100" r="${R}" fill="none" style="stroke:var(--s${i+1})" stroke-width="30" stroke-dasharray="${Math.max(.5,w-(a.length>1?2:0))} ${L}" stroke-dashoffset="${-o}" transform="rotate(-90 100 100)"/>`;o+=w;return c}).join("");
+ const tot=brl(T);
+ return`<div class="card"><div class="seg"><button data-a="pie" data-k="g" class="${pie=="g"?"on":""}">Gastos</button><button data-a="pie" data-k="e" class="${pie=="e"?"on":""}">Entradas</button></div>`+
+ (T?`<svg class="donut" viewBox="0 0 200 200" role="img" aria-label="Gráfico por categoria">${arcs}<text x="100" y="92" font-size="12">${pie=="g"?"Gastos":"Entradas"}</text><text x="100" y="114" font-weight="700" font-size="${Math.min(21,215/tot.length)}">${tot}</text></svg>
+ <div class="leg">${a.map((x,i)=>`<div class="row"><span><i style="background:var(--s${i+1})"></i>${esc(x.l)}</span><span class="num"><b>${brl(x.v)}</b> <span class="muted small">${Math.round(x.v/T*100)}%</span></span></div>`).join("")}</div>`
+ :`<span class="muted small">O gráfico aparece quando você registrar ${pie=="g"?"um gasto":"uma entrada"} em ${mName(month)}.</span>`)+`</div>`}
+function render(){
+ applyCats();
+ document.body.dataset.tab=tab;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
+ if(!ready)return;
+ const alerts=bills().map(b=>({b,...billInfo(b)})).filter(x=>x.d<=3).sort((a,b)=>a.d-b.d)
+  .map(x=>`<div class="alert ${x.d<0?"b":""}">${x.d<0?"⚠️":"🔔"} ${esc(x.b.name)} ${when(x.d)} · ${brl(x.b.value)}</div>`).join("");
+ let h=(note?`<div class="alert">${esc(note)}</div>`:"")+alerts;
+ const fab=$("#fab");fab.hidden=!writable;$("#fabG").textContent=tab=="c"?"+ Nova conta mensal":"− Gasto";$("#fabE").hidden=tab=="c";
+ if(tab=="c"){
+  const L=bills().map(b=>({b,...billInfo(b)})).sort((a,b)=>a.d-b.d);
+  h+=`<h1>Contas do mês</h1><div class="card"><div><span class="lbl">Total fixo por mês</span><div class="big">${brl(L.reduce((s,x)=>s+x.b.value,0))}</div></div></div>`;
+  h+=L.length?L.map(x=>`<div class="card">
+   <div class="row"><div style="min-width:0"><h2>${esc(x.b.name)}</h2><div class="small muted">Todo dia ${+x.b.day} · ${x.b.sc=="t"?"🎪 Profissional":"👤 Pessoal"}</div></div><b class="num">${brl(x.b.value)}</b></div>
+   <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
+   ${x.late?`<span class="pill b">${x.late} ${x.late>1?"meses atrasados":"mês atrasado"}</span>`:x.ahead?`<span class="pill ok">✓ ${x.ahead} ${x.ahead>1?"meses adiantados":"mês adiantado"}</span>`:`<span class="pill ok">Em dia</span>`}
+   <span class="pill ${x.d<0?"b":x.d<=3?"w":""}">Próxima: ${mShort(x.next)}/${x.next.slice(2,4)}, ${when(x.d)}</span></div>
+   <div class="seg"><button data-a="months" data-id="${esc(x.b.id)}">Marcar meses</button><button data-a="alert" data-id="${esc(x.b.id)}">🔔 Lembrete</button></div>
+  </div>`).join(""):`<div class="card muted">Suas contas fixas vão aparecer aqui: internet, aluguel, parcela, o que você paga todo mês. Toque em <b>Nova conta mensal</b> para cadastrar a primeira.</div>`;
+ }else{
+  const sc=tab,all=txs(sc,month),g=all.filter(x=>x.k=="g"),sum=a=>a.reduce((s,x)=>s+x.v,0);
+  const out=sum(g),inn=sum(all.filter(x=>x.k=="e")),bal=inn-out,lim=limits(sc);
+  h+=`<h1>${sc=="t"?"Profissional":"Pessoal"}</h1>
+  <div class="card"><div class="mnav"><button data-a="m" data-k="-1" aria-label="Mês anterior">‹</button><b>${mName(month)}</b><button data-a="m" data-k="1" aria-label="Próximo mês">›</button></div>
+  <div><span class="lbl">Gastos no mês</span><div class="big">${brl(out)}</div></div>
+  <div class="duo"><div><span class="lbl">Entradas</span><b class="good">${brl(inn)}</b></div><div><span class="lbl">${sc=="t"?(bal<0?"Prejuízo":"Lucro"):"Saldo"}</span><b class="${bal<0?"bad":""}">${brl(bal)}</b></div></div></div>`;
+  h+=donut(sc,all);
+  const by={};g.forEach(x=>by[x.c]=(by[x.c]||0)+x.v);
+  const names=[...new Set([...Object.keys(by),...Object.keys(lim).filter(k=>lim[k]>0)])].sort((a,b)=>(by[b]||0)-(by[a]||0));
+  h+=`<div class="card"><div class="row"><h2>Por categoria</h2>${writable?`<button data-a="limits">Definir limites</button>`:""}</div>`+
+  (names.length?names.map(n=>{const v=by[n]||0,l=lim[n]||0,r=l?v/l:(out?v/out:0);
+   return`<div class="cat"><div class="row"><span>${emoji(sc,n)} ${esc(n)}</span><span class="num"><b>${brl(v)}</b>${l?` <span class="muted small">de ${brl(l)}</span>`:""}</span></div>
+   <div class="bar"><i class="${l?(r>1?"b":r>=.8?"w":""):""}" style="width:${Math.min(100,r*100)}%"></i></div>
+   <span class="small ${l?(r>1?"bad":r>=.8?"warn":"muted"):"muted"}">${l?(r>1?"Passou "+brl(v-l)+" do limite":"Ainda pode gastar "+brl(l-v)):Math.round(r*100)+"% dos gastos do mês"}</span></div>`}).join(""):`<span class="muted small">Os gastos aparecem aqui divididos por categoria.</span>`)+(writable?`<button data-a="cats">✏️ Editar categorias</button>`:"")+`</div>`;
+  const six=[-5,-4,-3,-2,-1,0].map(k=>{const m=addM(month,k);return{m,v:sum(txs(sc,m).filter(x=>x.k=="g"))}}),mx=Math.max(1,...six.map(x=>x.v));
+  const diff=six[5].v-six[4].v;
+  h+=`<div class="card"><h2>Últimos 6 meses</h2><div class="six">${six.map((x,i)=>`<div class="col ${i==5?"cur":""}" title="${brl(x.v)}"><div class="area"><i style="height:${x.v/mx*100}%"></i></div><span>${mShort(x.m)}</span></div>`).join("")}</div>
+  ${six[4].v&&out?`<span class="small ${diff>0?"bad":"good"}">${diff>0?"↑ "+brl(diff)+" a mais":"↓ "+brl(-diff)+" a menos"} que no mês anterior</span>`:""}</div>`;
+  all.sort((a,b)=>b.dt.localeCompare(a.dt)||b.id.localeCompare(a.id));
+  h+=`<div class="card" style="gap:0"><h2 style="padding-bottom:8px">Registros</h2>`+(all.length?all.map(x=>`<button class="tx" data-a="edit" data-id="${esc(x.id)}"><span class="e">${emoji(sc,x.c)}</span><span class="d"><b>${esc(x.n)}</b><span class="small muted">${esc(x.c)}${x.sub?" › "+esc(x.sub):""}${x.from?" · veio do Pessoal":""} · ${esc(x.dt.slice(8))}/${esc(x.dt.slice(5,7))}</span></span><b class="num ${x.k=="e"?"good":""}">${x.k=="e"?"+":"−"} ${brl(x.v)}</b></button>`).join(""):`<span class="muted small">Nada registrado em ${mName(month)}. Toque no botão de baixo para registrar.</span>`)+`</div>`;
+ }
+ $("#app").innerHTML=h}
+
+function open_(html){$("#sb").innerHTML=html;$("#sheet").hidden=false}
+function close_(){$("#sheet").hidden=true;$("#sb").innerHTML=""}
+$("#sheet").onclick=e=>{if(e.target.id=="sheet")close_()};
+function moneyInput(el,init){let c=init||0;const show=()=>el.value=c?brl(c):"";show();el.oninput=()=>{c=parseInt(el.value.replace(/\D/g,"").slice(0,11))||0;show()};return()=>c}
+
+function txForm(sc,tx,k0){
+ let k=tx?tx.k:k0||"g",cat=tx?tx.c:null,sb=tx&&tx.sub||null,manual=!!tx;
+ const subOn=()=>sc=="p"&&k=="g"&&origOf(sc,k,cat)=="Transporte";const om=tx?month:null;
+ open_(`<div class="row"><h2>${tx?"Editar registro":sc=="t"?"Registro do trabalho":"Registro pessoal"}</h2><button id="x">Fechar</button></div>
+ <div class="seg"><button data-k="g">Gasto</button><button data-k="e">Entrada</button></div>
+ <label class="f">O que foi?<input id="fn" autocomplete="off" maxlength="120" placeholder="${sc=="t"?"Ex.: diária do monitor":"Ex.: gasolina"}"></label>
+ <label class="f">Valor<input id="fv" inputmode="numeric" placeholder="R$ 0,00"></label>
+ <div><div class="lbl" id="cl" style="margin-bottom:7px"></div><div class="chips" id="fc"></div></div>
+ <div id="fsw" hidden><div class="chips" id="fs"></div><p class="small muted" id="fsn" style="margin:8px 0 0" hidden>Esse gasto também vai aparecer no Profissional, em Combustível e frete.</p></div>
+ <label class="f">Data<input id="fd" type="date"></label>
+ <button class="pri" id="ok">${tx?"Salvar":"Enviar"}</button>
+ ${tx?`<button class="danger" id="del">Apagar registro</button>`:""}`);
+ const get=moneyInput($("#fv"),tx&&tx.v);
+ $("#fn").value=tx?tx.n:"";
+ $("#fd").value=tx?tx.dt:(month==today().slice(0,7)?today():month+"-01");
+ const fallback=()=>C[sc][k][C[sc][k].length-1][0];
+ const auto=()=>{const n=$("#fn").value;cat=guess(sc,k,n)||(norm(n).length>=3?fallback():null)};
+ function chips(){
+  $("#cl").textContent=cat?(manual?"Categoria":"Categoria automática (toque para trocar)"):"Categoria";
+  $("#fc").innerHTML=C[sc][k].map(c=>`<button data-c="${esc(c[0])}" class="${c[0]==cat?"on":""}">${c[1]} ${esc(c[0])}</button>`).join("");
+  $("#fsw").hidden=!subOn();$("#fsn").hidden=sb!=EMP;
+  $("#fs").innerHTML=SUBS.map(x=>`<button data-s="${esc(x[0])}" class="${x[0]==sb?"on":""}">${x[1]} ${esc(x[0])}</button>`).join("");
+  document.querySelectorAll("#sb .seg button").forEach(b=>b.classList.toggle("on",b.dataset.k==k))}
+ chips();
+ $("#fc").onclick=e=>{const b=e.target.closest("button");if(b){cat=b.dataset.c;manual=true;chips()}};
+ $("#sb .seg").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.k!=k){k=b.dataset.k;manual=false;auto();chips()}};
+ $("#fs").onclick=e=>{const b=e.target.closest("button");if(b){sb=sb==b.dataset.s?null:b.dataset.s;chips()}};
+ $("#fn").oninput=()=>{if(!manual){auto();chips()}};
+ $("#x").onclick=close_;
+ $("#ok").onclick=async e=>{
+  const n=$("#fn").value.trim(),v=get(),dt=$("#fd").value;
+  if(!n)return toast("Escreva o que foi.");
+  if(!v)return toast("Coloque o valor.");
+  if(!cat)return toast("Escolha uma categoria.");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dt))return toast("Escolha a data.");
+  const id=tx?tx.id:uid(),ym=dt.slice(0,7);
+  if(await act(e.target,async()=>{
+   const sv=subOn()?sb:null,was=tx&&tx.sub==EMP;
+   if(sv==EMP)await write("m_t_"+ym,{items:{[id+"_t"]:{n,v,c:curOf("t","g","Combustível e frete")||"Outros",k:"g",dt,from:"p"}}});
+   if(was&&(sv!=EMP||om!=ym))await write("m_t_"+om,{items:{[id+"_t"]:null}});
+   await write("m_"+sc+"_"+ym,{items:{[id]:{n,v,c:cat,k,dt,sub:sv}}});
+   if(tx&&om!=ym)await write("m_"+sc+"_"+om,{items:{[id]:null}});
+  },"Salvo")){month=ym;close_();render();
+   if(manual&&guess(sc,k,n)!=cat)write("learn_"+sc,{v:{[k+":"+norm(n)]:cat}}).catch(()=>{})}};
+ if(tx){let armed=false;$("#del").onclick=async e=>{
+  if(!armed){armed=true;e.target.textContent="Toque de novo para apagar";return}
+  if(await act(e.target,async()=>{if(tx.sub==EMP)await write("m_t_"+om,{items:{[tx.id+"_t"]:null}});
+   await write("m_"+sc+"_"+om,{items:{[tx.id]:null}})},"Apagado"))close_()}}
+ if(!tx)$("#fn").focus()}
+
+function limitsForm(sc){
+ const L=limits(sc);
+ open_(`<div class="row"><h2>Limites por mês</h2><button id="x">Fechar</button></div><span class="small muted">Deixe em branco a categoria que não tem limite.</span>
+ ${C[sc].g.map((c,i)=>`<label class="f">${c[1]} ${esc(c[0])}<input id="l${i}" inputmode="numeric" placeholder="Sem limite"></label>`).join("")}
+ <button class="pri" id="ok">Salvar limites</button>`);
+ const G=C[sc].g.map((c,i)=>moneyInput($("#l"+i),L[c[0]]));
+ $("#x").onclick=close_;
+ $("#ok").onclick=async e=>{const v={};C[sc].g.forEach((c,i)=>v[c[0]]=G[i]());
+  if(await act(e.target,()=>write("limits_"+sc,{v}),"Limites salvos"))close_()}}
+
+function catsForm(sc){
+ applyCats();
+ const D={};for(const k of["g","e"])D[k]=C[sc][k].map(x=>({n:x[0],i:x[1],o:orig(x),was:x[0]}));
+ const gone={g:[],e:[]},last={g:D.g[D.g.length-1].n,e:D.e[D.e.length-1].n};let k="g";
+ open_(`<div class="row"><h2>Editar categorias</h2><button id="x">Fechar</button></div>
+ <div class="seg"><button data-k="g">De gastos</button><button data-k="e">De entradas</button></div>
+ <span class="small muted">Mude o nome ou o emoji. Se apagar uma categoria, os registros dela vão para "<span id="cfb"></span>".</span>
+ <div id="cl2" style="display:flex;flex-direction:column;gap:8px"></div>
+ <button id="add">+ Nova categoria</button><button class="pri" id="ok">Salvar categorias</button>`);
+ function draw(){
+  document.querySelectorAll("#sb .seg button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));
+  $("#cfb").textContent=last[k];
+  $("#cl2").innerHTML=D[k].map((c,j)=>{const fix=c.was==last[k];return`<div style="display:flex;gap:6px">
+   <input data-j="${j}" data-f="i" value="${esc(c.i)}" maxlength="12" aria-label="Emoji" style="width:56px;flex:none;text-align:center;padding:8px 4px">
+   <input data-j="${j}" data-f="n" value="${esc(c.n)}" maxlength="50" aria-label="Nome da categoria" placeholder="Nome da categoria" ${fix?"disabled":""}>
+   <button class="danger" data-del="${j}" aria-label="Apagar categoria" style="flex:none;padding:8px 11px;${fix?"visibility:hidden":""}">🗑️</button></div>`}).join("")}
+ draw();
+ $("#x").onclick=close_;
+ $("#sb .seg").onclick=e=>{const b=e.target.closest("button");if(b){k=b.dataset.k;draw()}};
+ $("#cl2").oninput=e=>{const t=e.target;D[k][t.dataset.j][t.dataset.f]=t.value};
+ $("#cl2").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;
+  if(!b._armed&&D[k][b.dataset.del].was){b._armed=true;b.textContent="Apagar?";return}
+  const [c]=D[k].splice(b.dataset.del,1);if(c.was)gone[k].push(c.was);draw()};
+ $("#add").onclick=()=>{D[k].splice(D[k].length-1,0,{n:"",i:"🏷️",o:null,was:null});draw();
+  $(`#cl2 [data-f=n][data-j="${D[k].length-2}"]`).focus()};
+ $("#ok").onclick=async e=>{
+  const map={g:{},e:{}},v={};
+  for(const q of["g","e"]){const seen=new Set;
+   for(const c of D[q]){c.n=c.n.trim();const key=norm(c.n);
+    if(!key)return toast("Tem uma categoria sem nome.");
+    if(seen.has(key))return toast("Tem duas categorias chamadas "+c.n+".");
+    seen.add(key);if(c.was&&c.was!=c.n)map[q][c.was]=c.n}
+   for(const n of gone[q])map[q][n]=last[q];
+   v[q]=D[q].map(c=>({n:c.n,i:c.i.trim()||"🏷️",o:c.o}))}
+  const has=(o,x)=>Object.prototype.hasOwnProperty.call(o,x);
+  if(await act(e.target,async()=>{
+   for(const id of Object.keys(docs).filter(d=>d.startsWith("m_"+sc+"_"))){const p={};
+    for(const [t,x] of Object.entries(docs[id].items||{}))if(x&&has(map[x.k],x.c))p[t]={c:map[x.k][x.c]};
+    if(Object.keys(p).length)await write(id,{items:p})}
+   const L=limits(sc),N={};
+   if(Object.keys(map.g).length&&Object.keys(L).length){
+    for(const c in L)N[c]=0;
+    for(const c in L)if(!gone.g.includes(c))N[has(map.g,c)?map.g[c]:c]=L[c];
+    await write("limits_"+sc,{v:N})}
+   const M=(docs["learn_"+sc]||{}).v||{},P={};
+   for(const q in M){const t=q[0];if(map[t]&&has(map[t],M[q]))P[q]=map[t][M[q]]}
+   if(Object.keys(P).length)await write("learn_"+sc,{v:P});
+   await write("cats_"+sc,{v});
+  },"Categorias salvas"))close_()}}
+
+function billForm(b){
+ let sc=b?b.sc:"p";const now=today().slice(0,7);
+ open_(`<div class="row"><h2>${b?"Editar conta":"Nova conta mensal"}</h2><button id="x">Fechar</button></div>
+ <label class="f">Nome da conta<input id="bn" maxlength="80" placeholder="Ex.: internet"></label>
+ <label class="f">Valor por mês<input id="bv" inputmode="numeric" placeholder="R$ 0,00"></label>
+ <label class="f">Dia de pagar<select id="bd">${Array.from({length:31},(_,i)=>`<option value="${i+1}">Dia ${i+1}</option>`).join("")}</select></label>
+ <label class="f">Começar a controlar em<input id="bs" type="month"></label>
+ <div class="seg"><button data-s="p">👤 Pessoal</button><button data-s="t">🎪 Profissional</button></div>
+ <button class="pri" id="ok">Salvar conta</button>${b?`<button class="danger" id="del">Apagar conta</button>`:""}`);
+ const get=moneyInput($("#bv"),b&&b.value);
+ $("#bn").value=b?b.name:"";$("#bd").value=b?b.day:10;$("#bs").value=b?b.start:now;
+ const paint=()=>document.querySelectorAll("#sb .seg button").forEach(x=>x.classList.toggle("on",x.dataset.s==sc));paint();
+ $("#sb .seg").onclick=e=>{const x=e.target.closest("button");if(x){sc=x.dataset.s;paint()}};
+ $("#x").onclick=close_;
+ $("#ok").onclick=async e=>{const name=$("#bn").value.trim(),value=get(),start=$("#bs").value;
+  if(!name)return toast("Escreva o nome da conta.");if(!value)return toast("Coloque o valor.");
+  if(!/^\d{4}-\d{2}$/.test(start))return toast("Escolha o mês de início.");
+  if(await act(e.target,()=>write(b?b.id:"b_"+uid(),{name,value,day:+$("#bd").value,start,sc}),"Conta salva"))close_()};
+ if(b){let armed=false;$("#del").onclick=async e=>{
+  if(!armed){armed=true;e.target.textContent="Toque de novo para apagar";return}
+  if(await act(e.target,()=>remove(b.id),"Conta apagada"))close_()}}}
+
+function monthsSheet(id,year,sel){
+ const b=bills().find(x=>x.id==id);if(!b)return close_();
+ const i=billInfo(b),paid=b.paid||{},now=today().slice(0,7);
+ const cat=b.sc=="t"?(guess("t","g",b.name)||"Outros"):(guess("p","g",b.name)||"Outros");
+ let body="";
+ if(sel&&!paid[sel])body=`<b style="text-transform:capitalize">${mName(sel)}</b>
+  <button class="pri" id="pay">Paguei agora (entra nos gastos de hoje)</button>
+  <button id="mark">Já tinha pago (só marcar)</button>`;
+ else if(sel)body=`<b style="text-transform:capitalize">${mName(sel)}</b>
+  <button class="danger" id="un">Desmarcar${paid[sel].tx?" e tirar dos gastos":""}</button>`;
+ open_(`<div class="row"><h2>${esc(b.name)}</h2><button id="x">Fechar</button></div>
+ <span class="pill ${i.late?"b":"ok"}">${i.late?i.late+(i.late>1?" meses atrasados":" mês atrasado"):i.ahead?i.ahead+(i.ahead>1?" meses adiantados":" mês adiantado"):"Em dia"}</span>
+ <div class="mnav"><button id="y0" aria-label="Ano anterior">‹</button><b>${year}</b><button id="y1" aria-label="Próximo ano">›</button></div>
+ <div class="months">${Array.from({length:12},(_,n)=>{const m=year+"-"+pad(n+1);
+  const late=!paid[m]&&m>=b.start&&daysTo(dueDate(m,b.day))<0;
+  return`<button data-m="${m}" class="${paid[m]?"paid":late?"late":""} ${m==now?"now":""}">${mShort(m)}${paid[m]?" ✓":""}</button>`}).join("")}</div>
+ ${writable?(body||`<span class="small muted">Toque no mês que você pagou. Pode marcar meses lá na frente para adiantar.</span>`):""}
+ ${writable?`<button id="ed">Editar ou apagar esta conta</button>`:""}`);
+ $("#x").onclick=close_;
+ $("#y0").onclick=()=>monthsSheet(id,year-1);$("#y1").onclick=()=>monthsSheet(id,year+1);
+ $(".months").onclick=e=>{const x=e.target.closest("button");if(x)monthsSheet(id,year,x.dataset.m)};
+ const done=async(e,fn,msg)=>{if(await act(e.target,fn,msg))monthsSheet(id,year)};
+ if($("#ed"))$("#ed").onclick=()=>billForm(b);
+ if($("#mark"))$("#mark").onclick=e=>done(e,()=>write(id,{paid:{[sel]:{dt:today()}}}),"Mês marcado como pago");
+ if($("#pay"))$("#pay").onclick=e=>done(e,async()=>{const dt=today(),txid=id+"_"+sel,doc="m_"+b.sc+"_"+dt.slice(0,7);
+  await write(doc,{items:{[txid]:{n:b.name+" ("+mShort(sel)+"/"+sel.slice(2,4)+")",v:b.value,c:cat,k:"g",dt}}});
+  await write(id,{paid:{[sel]:{dt,tx:doc}}})},"Pago e lançado nos gastos");
+ if($("#un"))$("#un").onclick=e=>done(e,async()=>{const t=paid[sel].tx;
+  if(t){const old=((docs[t]||{}).items||{})[id+"_"+sel];
+   if(old&&old.sub==EMP)await write("m_t_"+t.slice(-7),{items:{[id+"_"+sel+"_t"]:null}});
+   await write(t,{items:{[id+"_"+sel]:null}})}
+  await write(id,{paid:{[sel]:null}})},"Mês desmarcado")}
+
+function alertSheet(id){
+ const b=bills().find(x=>x.id==id);if(!b)return;
+ const d=+b.day,ad=d==1?-1:d>28?27:d-1;
+ let m=today().slice(0,7),dt;
+ for(;;m=addM(m,1)){const [y,mo]=m.split("-").map(Number);dt=ad<0?new Date(y,mo,0):new Date(y,mo-1,ad);if(daysTo(dt)>=0)break}
+ const f=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate());
+ const s=f(dt)+"T090000",en=f(dt)+"T091500",rr="FREQ=MONTHLY;BYMONTHDAY="+ad;
+ const title=(d==1||d<=28?"Amanhã vence: ":"Está chegando (dia "+d+"): ")+b.name+" "+brl(b.value);
+ const url="https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:title,dates:s+"/"+en,recur:"RRULE:"+rr,ctz:"America/Recife"});
+ const t=x=>x.replace(/[\\;,]/g,"\\$&").replace(/\n/g," ");
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Meu caixa//PT","BEGIN:VEVENT","UID:"+id+"@meucaixa","DTSTAMP:"+f(new Date)+"T000000Z","DTSTART:"+s,"DTEND:"+en,"RRULE:"+rr,"SUMMARY:"+t(title),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+t(title),"TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+ open_(`<div class="row"><h2>Lembrete: ${esc(b.name)}</h2><button id="x">Fechar</button></div>
+ <p style="margin:0">Isso cria um evento que se repete todo mês, às 9h ${d>28?"do dia 27 (alguns dias antes, porque nem todo mês tem dia "+d+")":"da véspera do vencimento"}. Quem te avisa é o calendário do celular, mesmo com o app fechado.</p>
+ <a class="link" href="${esc(url)}" target="_blank" rel="noopener">Adicionar no Google Agenda</a>
+ <button id="ics">Baixar para o calendário do iPhone</button>
+ <span class="small muted">Só precisa fazer uma vez por conta. Se você adiantar meses, o lembrete continua tocando: apague ou ignore no calendário.</span>`);
+ $("#x").onclick=close_;
+ if($("#ics"))$("#ics").onclick=()=>{
+  if(dl)return dl.save({filename:"lembrete.ics",data:ics}).catch(()=>toast("O arquivo não foi salvo. Tente o Google Agenda."));
+  const u=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})),a=document.createElement("a");
+  a.href=u;a.download="lembrete.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1e4)}}
+
+$("#app").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a=="m"){month=addM(month,+b.dataset.k);render()}
+ if(a=="pie"){pie=b.dataset.k;render()}
+ if(a=="limits")limitsForm(tab);
+ if(a=="cats")catsForm(tab);
+ if(a=="edit"&&writable){const t=txs(tab,month).find(x=>x.id==b.dataset.id);if(t)t.from?toast("Esse veio do Pessoal. Para mudar ou apagar, abra ele na aba Pessoal."):txForm(tab,t)}
+ if(a=="months"){const x=bills().find(y=>y.id==b.dataset.id);monthsSheet(b.dataset.id,+today().slice(0,4))}
+ if(a=="alert")alertSheet(b.dataset.id)};
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;try{localStorage.setItem("tab",tab)}catch{}render();scrollTo(0,0)};
+$("#fabG").onclick=()=>tab=="c"?billForm():txForm(tab);
+$("#fabE").onclick=()=>txForm(tab,null,"e");
+document.body.dataset.tab=tab;
+function local(msg){col=null;note=msg;try{docs=JSON.parse(localStorage.getItem("caixa")||"{}")}catch{docs={};writable=false}ready=true;render()}
+const SOLO="Os registros estão ficando salvos só neste navegador.";
+setTimeout(()=>{if(!ready)local(SOLO)},4000);
+(async()=>{
+ try{
+ if(!window.claude||typeof window.claude.use!="function")return local(SOLO);
+ claude.use("downloads").then(x=>{dl=x});
+ const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+ const id=user&&await user.id();
+ if(!db||!id)return local(SOLO);
+ col=db.collection("data/users/"+id);
+ const timer=setTimeout(()=>{if(!ready)$("#app").innerHTML='<h1>Meu caixa</h1><p class="muted">Ainda não consegui carregar seus registros. Confira a internet.</p>'},10000);
+ col.onSnapshot(s=>{
+  if(s.metadata.fromCache&&s.empty)return;
+  docs={};for(const d of s.docs)docs[d.id]=d.data();
+  clearTimeout(timer);ready=true;render();
+ },e=>{clearTimeout(timer);writable=false;ready=true;note="Perdi a conexão com seus registros. Feche e abra o app de novo.";render()});
+ }catch(e){console.error(e);if(!ready)local(SOLO)}
+})();
+render();
+</script>
+
+</body></html>
